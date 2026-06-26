@@ -1011,27 +1011,33 @@ meter {
 
 .minigame-modal {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 55;
-  display: grid;
-  place-items: center;
-  padding: clamp(10px, 3vw, 22px);
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
   background: rgba(10, 11, 14, 0.74);
+  animation: modalBackdropIn 0.22s ease;
+  backdrop-filter: blur(6px);
 }
 
 .minigame-modal__panel {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: min(840px, 100%);
-  max-height: calc(100dvh - 28px);
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: clamp(14px, 2.4vw, 20px);
+  grid-template-rows: auto 1fr;
+  width: min(960px, calc(100vw - 32px));
+  height: min(720px, calc(100dvh - 32px));
+  border: 2px solid rgba(255, 248, 220, 0.18);
+  border-radius: 12px;
   color: var(--text);
-  background: #15181d;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.44);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent),
+    var(--panel-solid);
+  box-shadow: var(--shadow-soft), var(--shadow-hard);
+  animation: modalPanelIn 0.28s cubic-bezier(0.2, 1.25, 0.32, 1);
   overscroll-behavior: contain;
 }
 
@@ -1040,7 +1046,9 @@ meter {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 248, 220, 0.1);
+  flex-shrink: 0;
 }
 
 .minigame-modal__header h2 {
@@ -1051,25 +1059,50 @@ meter {
 
 .minigame-modal__header button,
 .minigame-primary {
-  border: 1px solid var(--line);
+  border: 2px solid rgba(255, 248, 220, 0.16);
   border-radius: 8px;
   padding: 10px 14px;
   color: var(--text);
   background: var(--surface-soft);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
   cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.minigame-modal__header button:hover,
+.minigame-primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  border-color: rgba(118, 228, 179, 0.78);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.54);
+}
+
+.minigame-modal__header button:active,
+.minigame-primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.62);
 }
 
 .minigame-primary:disabled {
+  opacity: 0.52;
   color: #7c8490;
+  box-shadow: none;
   cursor: not-allowed;
+}
+
+.minigame-modal__body {
+  overflow: auto;
+  padding: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .minigame-body {
   display: grid;
   gap: 16px;
-  min-width: 0;
-  min-height: 0;
-  overflow: visible;
 }
 
 .minigame-status {
@@ -1299,6 +1332,30 @@ meter {
   }
 }
 
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
 @media (max-width: 860px) {
   .app-shell {
     padding: 16px;
@@ -1342,16 +1399,6 @@ meter {
     width: 100%;
   }
 
-  .minigame-modal {
-    place-items: center;
-    overflow: hidden;
-  }
-
-  .minigame-modal__panel {
-    max-height: calc(100dvh - 20px);
-    margin: 0;
-  }
-
   .cache-cleaner-area {
     grid-template-columns: 1fr;
   }
@@ -1364,7 +1411,7 @@ meter {
     display: grid;
     gap: 10px;
     min-height: auto;
-    max-height: calc(100dvh - 190px);
+    max-height: 400px;
     padding: 10px;
     overflow: auto;
   }
@@ -1378,6 +1425,77 @@ meter {
   .exorcism-popup--6 {
     position: static;
     width: 100%;
+  }
+
+  .minigame-modal {
+    padding: 8px;
+  }
+
+  .minigame-modal__panel {
+    width: calc(100vw - 16px);
+    height: min(600px, calc(100dvh - 16px));
+  }
+
+  .minigame-modal__header {
+    padding: 14px 16px;
+  }
+
+  .minigame-modal__header h2 {
+    font-size: 1rem;
+  }
+
+  .minigame-modal__header button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  .minigame-modal__body {
+    padding: 16px;
+  }
+
+  .junk-files {
+    grid-template-columns: 1fr;
+  }
+
+  .ram-feed-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: auto;
+  }
+
+  .ram-stick {
+    min-height: 136px;
+  }
+}
+
+@media (max-width: 520px) {
+  .game-header h1 {
+    font-size: 2.35rem;
+  }
+
+  .game-header__status {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .pet-stage {
+    min-height: 560px;
+  }
+
+  .loading-pet {
+    transform: translateY(-34px) scale(0.78);
+  }
+
+  .loading-pet__readout {
+    max-width: 330px;
+  }
+
+  .resource-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .minigame-modal__panel {
+    height: calc(100dvh - 16px);
   }
 }
 
@@ -1834,21 +1952,17 @@ button:focus-visible {
 .settings-modal,
 .evolution-modal,
 .minigame-modal {
-  animation: modalBackdropIn 0.22s ease;
   backdrop-filter: blur(6px);
 }
 
 .daily-report-modal__panel,
 .settings-modal__panel,
-.evolution-modal__panel,
-.minigame-modal__panel {
+.evolution-modal__panel {
   border: 2px solid rgba(255, 248, 220, 0.18);
   border-radius: 12px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent),
     var(--panel-solid);
-  box-shadow: var(--shadow-soft), var(--shadow-hard);
-  animation: modalPanelIn 0.28s cubic-bezier(0.2, 1.25, 0.32, 1);
 }
 
 .crisis99-panel,
@@ -1972,36 +2086,5 @@ button:focus-visible {
 
   .resource-grid {
     grid-template-columns: 1fr;
-  }
-
-  .minigame-modal {
-    padding: 8px;
-  }
-
-  .minigame-modal__panel {
-    max-height: calc(100dvh - 16px);
-  }
-
-  .minigame-modal__header {
-    align-items: flex-start;
-  }
-
-  .minigame-modal__header button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 8px 10px;
-  }
-
-  .junk-files {
-    grid-template-columns: 1fr;
-  }
-
-  .ram-feed-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: auto;
-  }
-
-  .ram-stick {
-    min-height: 136px;
   }
 }

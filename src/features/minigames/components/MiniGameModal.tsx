@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 interface MiniGameModalProps {
   title: string;
@@ -7,17 +8,18 @@ interface MiniGameModalProps {
 }
 
 export function MiniGameModal({ title, children, onClose }: MiniGameModalProps) {
-  return (
+  return createPortal(
     <div className="minigame-modal" role="dialog" aria-modal="true" aria-label={title}>
       <div className="minigame-modal__panel">
         <div className="minigame-modal__header">
           <h2>{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close mini-game">
-            X
+            ✕
           </button>
         </div>
-        {children}
+        <div className="minigame-modal__body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
